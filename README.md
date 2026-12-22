@@ -1,6 +1,6 @@
 # GoldenMinute AI — Team CodeX
 
-> **Live Website (Render):** `https://goldenminute-ai.onrender.com` *(after connecting this repo on Render via `render.yaml` — update if Render assigns a custom suffix)*
+> **Live Website (Render):** [https://goldenminute-ai-7b4v.onrender.com](https://goldenminute-ai-7b4v.onrender.com) 
 
 **Theme 3:** Emergency Care That Saves Crash Victims  
 **Hackathon:** IIT Madras Road Safety Hackathon 2027
