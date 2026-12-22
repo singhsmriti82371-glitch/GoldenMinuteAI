@@ -36,6 +36,10 @@ This repo includes `render.yaml` — zero manual build configuration needed:
 
 ---
 
+## Demo Note
+- All seeded accounts use password `1234` purely for hackathon evaluation.
+- On Render's Free tier, `goldenminute.db` resets automatically with fresh seeded hospitals & accounts whenever the service sleeps or redeploys.
+
 ## Architecture
 
 - **Frontend:** HTML5, CSS3 (Black + Electric Blue command center), Vanilla JS, 3 Role Portals, Offline Interactive Vector Map, HTML5 Canvas G-force waveform
@@ -59,9 +63,12 @@ This repo includes `render.yaml` — zero manual build configuration needed:
 ## Folder Structure
 
 ```text
-GoldenMinuteAI_Final/
+GoldenMinuteAI/
 ├── server.py
 ├── requirements.txt
+├── render.yaml
+├── .gitignore
+├── LICENSE
 ├── README.md
 └── static/
     ├── index.html
