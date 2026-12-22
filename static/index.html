@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoldenMinute AI — Emergency Response Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <!-- ========== PORTAL GATE / SEPARATE ROLE LOGINS ========== -->
+  <div id="portal-gate" class="portal-gate">
+    <div class="gate-bg-glow"></div>
+    <div class="gate-inner">
+      <div class="gate-brand">
+        <div class="brand-mark lg">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M8.5 12h2l1.2-3.2 2 6.4 1.1-3.2h2.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="gate-title">GoldenMinute <span>AI</span></div>
+          <div class="gate-sub">Rapid Road Emergency &amp; Trauma Coordination Platform</div>
+        </div>
+      </div>
+
+      <h2 class="gate-heading">Select your workspace to continue</h2>
+      <p class="gate-desc">Dedicated access for riders, medical responders, doctors, and the emergency command center.</p>
+
+      <div class="portal-cards">
+        <!-- Patient / Rider -->
+        <button class="portal-card" data-portal="user">
+          <div class="pc-icon blue-grad">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="pc-title">Patient / Rider Portal</div>
+          <div class="pc-copy">Crash protection, live SOS tracker, emergency OTP, coverage &amp; safety wallet.</div>
+          <div class="pc-cta">Sign in as Patient <span>→</span></div>
+        </button>
+
+        <!-- Doctor / Medical Responder -->
+        <button class="portal-card" data-portal="medical">
+          <div class="pc-icon green-grad">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="pc-title">Doctor &amp; Responder Portal</div>
+          <div class="pc-copy">Duty status, escrow-backed dispatches, live video triage, proof &amp; earnings.</div>
+          <div class="pc-cta">Sign in as Doctor / Responder <span>→</span></div>
+        </button>
+
+        <!-- Main Admin Command Center -->
+        <button class="portal-card" data-portal="admin">
+          <div class="pc-icon violet-grad">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </div>
+          <div class="pc-title">Admin Command Center</div>
+          <div class="pc-copy">City dispatch map, incident oversight, hospital ICU readiness &amp; fleet ledger.</div>
+          <div class="pc-cta">Sign in as Admin <span>→</span></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MAIN AUTHENTICATED APP SHELL ========== -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M8.5 12h2l1.2-3.2 2 6.4 1.1-3.2h2.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">GoldenMinute <span>AI</span></div>
+          <div class="brand-sub" id="sidebar-portal-label">Patient Portal</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar" id="user-avatar">RS</div>
+          <div class="user-meta">
+            <div class="user-name" id="sidebar-user-name">Rahul Sharma</div>
+            <div class="user-role" id="sidebar-user-role">Protected Rider</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm full" id="signout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <div class="topbar-sub" id="page-subtitle">Your safety status, coverage, and active response timeline.</div>
+        </div>
+        <div class="topbar-actions" id="topbar-actions"></div>
+      </header>
+
+      <!-- ======== SHARED LIVE MAP CONTAINER (mounted cleanly inside active page!) ======== -->
+      <!-- === PATIENT: OVERVIEW === -->
+      <section class="page" id="page-p-overview">
+        <div class="hero-status" id="patient-hero-banner">
+          <div>
+            <div class="hs-eyebrow"><span class="dot live"></span> 24/7 Crash Protection Active</div>
+            <h2 id="p-hero-title">You are protected on every ride.</h2>
+            <p id="p-hero-sub">Automatic impact sensing, offline SMS fallback, and ₹300 escrow dispatch ready.</p>
+          </div>
+          <div class="hs-actions">
+            <button class="btn btn-danger btn-lg" id="p-sos-btn">Trigger Crash Alert</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid mt-18">
+          <div class="kpi-card">
+            <div class="kpi-label">Safety Wallet</div>
+            <div class="kpi-value blue" id="p-kpi-wallet">₹1,000</div>
+            <div class="kpi-foot" id="p-kpi-cov">GoldenMinute Wallet</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Blood Group</div>
+            <div class="kpi-value" id="p-kpi-blood">B+</div>
+            <div class="kpi-foot">Shared instantly on SOS</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Nearest Ready Hospital</div>
+            <div class="kpi-value sm" id="p-kpi-hosp">AIIMS Raipur</div>
+            <div class="kpi-foot" id="p-kpi-hosp-sub">6.2 km · ICU &amp; Blood Ready</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Responders Nearby</div>
+            <div class="kpi-value ok" id="p-kpi-resp">3</div>
+            <div class="kpi-foot">Avg. arrival under 4 mins</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1 mt-18">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Live Area Map — Raipur Corridor</h3>
+                <div class="card-sub">Interactive tracking for your location, nearest responders, and trauma hospitals</div>
+              </div>
+              <div class="map-controls">
+                <button class="btn-chip" data-zoom="1" title="Zoom In">+</button>
+                <button class="btn-chip" data-zoom="-1" title="Zoom Out">−</button>
+                <button class="btn-chip" data-zoom="0" title="Recenter">◎</button>
+              </div>
+            </div>
+            <div class="map-slot" data-map-slot="patient"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Active Emergency</h3>
+              <span class="chip blue" id="p-active-chip">Standby</span>
+            </div>
+            <div id="p-active-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === PATIENT: SAFETY SENSORS === -->
+      <section class="page" id="page-p-safety">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Live Sensor Protection</h3>
+                <div class="card-sub">Multi-sensor motion monitoring with false-alarm protection</div>
+              </div>
+              <span class="chip ok" id="sensor-mode-chip">Armed</span>
+            </div>
+            <div class="sensor-stats">
+              <div class="stat-tile"><span class="st-label">Current Speed</span><strong id="tel-speed">0 km/h</strong></div>
+              <div class="stat-tile"><span class="st-label">Impact Reading</span><strong id="tel-gforce">1.0 G</strong></div>
+              <div class="stat-tile"><span class="st-label">Live GPS</span><strong class="mono sm" id="tel-gps">21.2514, 81.6296</strong></div>
+              <div class="stat-tile"><span class="st-label">Device Battery</span><strong id="tel-battery">86%</strong></div>
+            </div>
+            <div class="graph-wrap">
+              <div class="graph-head">
+                <span>Live Impact Monitor</span>
+                <span class="thresh-lbl">Alert threshold: 7.0G</span>
+              </div>
+              <canvas id="gforce-canvas" width="720" height="200"></canvas>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-outline" id="enable-sensors-btn">Enable Live GPS &amp; Motion</button>
+              <button class="btn btn-primary" id="safety-sim-btn">Test Crash Detection</button>
+              <button class="btn btn-outline" id="safety-offline-btn">Send Offline SMS SOS</button>
+              <button class="btn btn-outline" id="safety-battery-btn">Send Low Battery Ping</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Emergency Medical Profile</h3>
+                <div class="card-sub">Automatically shared with responders and trauma doctors</div>
+              </div>
+              <span class="chip ok">Verified</span>
+            </div>
+            <form id="profile-form" class="form-stack">
+              <label><span>Full Name</span><input type="text" id="prof-name" readonly /></label>
+              <div class="form-row">
+                <label><span>Blood Group</span>
+                  <select id="prof-blood">
+                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                    <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                  </select>
+                </label>
+                <label><span>Primary Coverage</span>
+                  <select id="prof-coverage">
+                    <option value="Wallet">GoldenMinute Wallet</option>
+                    <option value="PM-RAHAT">PM-RAHAT Cashless</option>
+                    <option value="Ayushman Bharat">Ayushman Bharat</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Medical Profile</button>
+            </form>
+            <div class="packet-box">
+              <div class="packet-title">Emergency Relay Payload</div>
+              <code id="last-packet">No emergency alert sent yet.</code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === PATIENT: WALLET === -->
+      <section class="page" id="page-p-wallet">
+        <div class="kpi-grid-3">
+          <div class="kpi-card">
+            <div class="kpi-label">Available Balance</div>
+            <div class="kpi-value blue" id="w-balance">₹1,000</div>
+            <div class="kpi-foot" id="w-cov-label">Protected · Escrow Ready</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Emergency Escrow Hold</div>
+            <div class="kpi-value">₹300</div>
+            <div class="kpi-foot">Released only after verified arrival</div>
+          </div>
+          <div class="kpi-card action-kpi">
+            <div class="kpi-label">Add Funds</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" data-recharge="500">+ ₹500</button>
+              <button class="btn btn-outline" data-recharge="1000">+ ₹1,000</button>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-18">
+          <div class="card-head"><h3>Payment &amp; Escrow History</h3><span class="chip blue">Verified Ledger</span></div>
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Account</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
+            <tbody class="tx-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- === MEDICAL (DOCTOR / RESPONDER): DISPATCH === -->
+      <section class="page" id="page-m-dispatch">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Duty Status</div>
+            <div class="kpi-value ok" id="m-duty-val">ONLINE</div>
+            <div class="kpi-foot">Receiving nearby emergencies</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Earnings</div>
+            <div class="kpi-value blue" id="m-earn-val">₹0</div>
+            <div class="kpi-foot">Paid immediately on arrival proof</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Rating</div>
+            <div class="kpi-value" id="m-rating-val">4.9 ★</div>
+            <div class="kpi-foot">Verified medical credential</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Dispatches</div>
+            <div class="kpi-value red" id="m-cases-val">0</div>
+            <div class="kpi-foot">Escrow locked before departure</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1 mt-18">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Assigned Dispatch Queue</h3>
+                <div class="card-sub">Accept active cases, request paid backup, or verify arrival with patient OTP</div>
+              </div>
+            </div>
+            <div id="m-cases-list" class="cases-container"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>Live Incident Map</h3>
+              <div class="map-controls">
+                <button class="btn-chip" data-zoom="1">+</button>
+                <button class="btn-chip" data-zoom="-1">−</button>
+                <button class="btn-chip" data-zoom="0">◎</button>
+              </div>
+            </div>
+            <div class="map-slot" data-map-slot="medical"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === MEDICAL: VIDEO TRIAGE === -->
+      <section class="page" id="page-m-triage">
+        <div class="grid-2">
+          <div class="card video-stage-card">
+            <div class="card-head">
+              <div>
+                <h3>Live Video Triage Room</h3>
+                <div class="card-sub">Real-time guidance channel between doctor and on-spot responder</div>
+              </div>
+              <span class="chip red" id="triage-live-chip">● Standby</span>
+            </div>
+            <div class="video-stage">
+              <div class="video-main">
+                <div class="vs-avatar">
+                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <div class="vs-title" id="triage-patient-title">Waiting for active case</div>
+                <div class="vs-meta" id="triage-patient-meta">Severity, blood group &amp; vitals appear automatically on dispatch.</div>
+              </div>
+              <div class="video-controls">
+                <button class="btn btn-primary btn-sm" id="triage-toggle-btn">Start Guidance Call</button>
+                <button class="btn btn-outline btn-sm speak-btn" data-text="हेलमेट मत निकालें। साफ कपड़े से खून रोकें और सांस की जांच करें।">Broadcast Hindi Audio</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>First-Aid Voice Protocols</h3><span class="chip blue">Hindi / English</span></div>
+            <div class="form-stack">
+              <div class="triage-step">
+                <strong>1. Spine &amp; Helmet Safety</strong>
+                <p>Do not remove the helmet or shift the patient's neck before stabilization.</p>
+                <button class="btn btn-sm btn-outline speak-btn" data-text="हेलमेट मत निकालें और मरीज की गर्दन को न हिलाएं।">Play Voice Guide</button>
+              </div>
+              <div class="triage-step">
+                <strong>2. Active Bleeding Control</strong>
+                <p>Apply firm, continuous pressure using clean gauze or cloth over the wound.</p>
+                <button class="btn btn-sm btn-outline speak-btn" data-text="साफ कपड़े से घाव पर लगातार दबाव बनाकर खून रोकें।">Play Voice Guide</button>
+              </div>
+              <div class="triage-step">
+                <strong>3. Airway &amp; CPR Check</strong>
+                <p>Check chest rise and pulse. Begin steady compressions if breathing stops.</p>
+                <button class="btn btn-sm btn-outline speak-btn" data-text="सांस की जांच करें। सांस नहीं चल रही हो तो तुरंत सीपीआर शुरू करें।">Play Voice Guide</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === MEDICAL: EARNINGS === -->
+      <section class="page" id="page-m-earnings">
+        <div class="card">
+          <div class="card-head"><h3>Payout Schedule</h3><span class="chip ok">Guaranteed Settlement</span></div>
+          <table class="data-table">
+            <thead><tr><th>Service</th><th>Medical Student</th><th>Doctor</th><th>Payout Trigger</th></tr></thead>
+            <tbody>
+              <tr><td>On-Spot First Aid (500m)</td><td class="mono">₹300 / case</td><td class="mono">₹500 / case</td><td>3-point arrival proof</td></tr>
+              <tr><td>Live Video Triage</td><td class="mono">₹150 / case</td><td class="mono">₹400 / case</td><td>Hospital handover</td></tr>
+              <tr><td>Paid Standby Shift (4 hrs)</td><td class="mono">₹200 / shift</td><td class="mono">₹500 / shift</td><td>Active duty log</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card mt-18">
+          <div class="card-head"><h3>Earnings &amp; Settlement Ledger</h3></div>
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Account</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
+            <tbody class="tx-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- === ADMIN: COMMAND CENTER === -->
+      <section class="page" id="page-a-command">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Incidents</div>
+            <div class="kpi-value red" id="a-kpi-active">0</div>
+            <div class="kpi-foot" id="a-kpi-total">0 total incidents today</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Responders Online</div>
+            <div class="kpi-value ok" id="a-kpi-resp">3</div>
+            <div class="kpi-foot">Medical students &amp; doctors</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ICU Beds Available</div>
+            <div class="kpi-value blue" id="a-kpi-icu">15</div>
+            <div class="kpi-foot" id="a-kpi-hosp-sel">Primary: AIIMS Raipur</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Payouts Settled</div>
+            <div class="kpi-value" id="a-kpi-payout">₹4,650</div>
+            <div class="kpi-foot">Across active medical network</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1 mt-18">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>City Live Command Map</h3>
+                <div class="card-sub">Click any pin for live status · Animated routes update automatically</div>
+              </div>
+              <div class="legend">
+                <span><i class="lg-dot crash"></i>Crash</span>
+                <span><i class="lg-dot resp"></i>Responder</span>
+                <span><i class="lg-dot hosp"></i>Selected</span>
+                <span><i class="lg-dot rej"></i>Rejected</span>
+              </div>
+            </div>
+            <div class="map-controls-bar">
+              <button class="btn-chip" data-zoom="1">+ Zoom In</button>
+              <button class="btn-chip" data-zoom="-1">− Zoom Out</button>
+              <button class="btn-chip" data-zoom="0">◎ Center Raipur</button>
+            </div>
+            <div class="map-slot tall" data-map-slot="admin"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Live Operations Feed</h3><span class="chip blue">Real-Time</span></div>
+            <div class="log-list" id="a-logs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === ADMIN: INCIDENTS === -->
+      <section class="page" id="page-a-incidents">
+        <div id="a-cases-list" class="cases-container"></div>
+      </section>
+
+      <!-- === ADMIN: HOSPITALS (LIVE EDITABLE ICU / BLOOD / SURGEON!) === -->
+      <section class="page" id="page-a-hospitals">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Hospital Readiness Network</h3>
+              <div class="card-sub">Adjust live ICU availability to watch routing scores recalculate in real time</div>
+            </div>
+            <span class="chip blue">Distance 30% · ICU 30% · Blood 20% · Surgeon 20%</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Hospital</th><th>Distance</th><th>ICU Beds</th><th>Blood Bank</th><th>Trauma Surgeon</th><th>Score</th><th>Routing</th></tr>
+            </thead>
+            <tbody id="a-hospitals-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- === ADMIN: NETWORK (RESPONDERS & DOCTORS) === -->
+      <section class="page" id="page-a-network">
+        <div class="card-grid-3" id="a-responders-grid"></div>
+        <div class="card mt-18">
+          <div class="card-head"><h3>Platform Settlement Ledger</h3></div>
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Account</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
+            <tbody class="tx-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== ROLE LOGIN MODAL ========== -->
+  <div class="modal-backdrop hidden" id="login-modal">
+    <div class="modal-card">
+      <div class="card-head">
+        <div>
+          <h3 id="login-modal-title">Sign In</h3>
+          <div class="card-sub" id="login-modal-sub">Access your dedicated portal</div>
+        </div>
+        <button class="btn-icon" id="close-login-btn">&times;</button>
+      </div>
+
+      <div class="tab-switch" id="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Sign In</button>
+        <button class="tab-btn" data-tab="register">Create Account</button>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <label><span>Email Address</span><input type="email" id="login-email" required /></label>
+        <label><span>Password</span><input type="password" id="login-pass" value="1234" required /></label>
+        <button type="submit" class="btn btn-primary full">Continue to Portal</button>
+        <div class="quick-accounts" id="quick-accounts"></div>
+      </form>
+
+      <form id="register-form" class="form-stack hidden">
+        <label><span>Full Name</span><input type="text" id="reg-name" placeholder="Enter your name" required /></label>
+        <label><span>Email Address</span><input type="email" id="reg-email" placeholder="you@example.com" required /></label>
+        <label><span>Password</span><input type="password" id="reg-pass" placeholder="Min 4 characters" required /></label>
+        <div class="form-row">
+          <label><span>Role</span>
+            <select id="reg-role">
+              <option value="user">Patient / Rider</option>
+              <option value="responder">Medical Student Responder</option>
+              <option value="doctor">Licensed Doctor</option>
+            </select>
+          </label>
+          <label><span>Blood Group</span>
+            <select id="reg-blood">
+              <option>B+</option><option>O+</option><option>A+</option><option>AB+</option>
+              <option>O-</option><option>B-</option><option>A-</option><option>AB-</option>
+            </select>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary full">Register &amp; Activate ₹1,000 Wallet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== CRASH COUNTDOWN MODAL ========== -->
+  <div class="modal-backdrop hidden" id="countdown-modal">
+    <div class="modal-card danger">
+      <div class="alert-pulse">!</div>
+      <h2>Crash Impact Detected</h2>
+      <p class="modal-sub" id="countdown-meta">Impact: 8.2G · Speed: 72 → 0 km/h · Critical Severity</p>
+      <div class="countdown-ring" id="countdown-num">10</div>
+      <p class="modal-sub">Emergency dispatch will start automatically if you do not respond.</p>
+      <div class="btn-row center">
+        <button class="btn btn-safe" id="cancel-sos-btn">I Am Safe — Cancel</button>
+        <button class="btn btn-danger" id="send-now-btn">Dispatch Help Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 3-POINT ARRIVAL PROOF MODAL ========== -->
+  <div class="modal-backdrop hidden" id="proof-modal">
+    <div class="modal-card">
+      <div class="card-head">
+        <div>
+          <h3>Confirm Arrival Proof</h3>
+          <div class="card-sub">Required before releasing escrow payout</div>
+        </div>
+        <button class="btn-icon" id="close-proof-btn">&times;</button>
+      </div>
+      <form id="proof-form" class="form-stack">
+        <input type="hidden" id="proof-case-id" />
+        <label class="checkbox-row">
+          <input type="checkbox" id="proof-gps" checked />
+          <span>GPS verified within 20m of accident pin</span>
+        </label>
+        <label><span>Spot Photo Evidence</span><input type="file" id="proof-photo" accept="image/*" /></label>
+        <label><span>Patient Safety PIN</span><input type="text" id="proof-code" maxlength="4" placeholder="4-digit PIN from patient app" required /></label>
+        <button type="submit" class="btn btn-safe full">Verify &amp; Release Escrow Payout</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared single live interactive vector map (always visible, zero external dependencies!) -->
+  <div id="shared-map-wrap" class="map-box hidden">
+    <svg id="live-vector-map" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice"></svg>
+    <div id="map-popup" class="map-popup hidden"></div>
+    <div class="map-badge-live"><span class="dot live"></span> Raipur Network · Live Tracking</div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

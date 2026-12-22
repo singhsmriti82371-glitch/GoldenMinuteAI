@@ -1,5 +1,7 @@
 # GoldenMinute AI — Team CodeX
 
+> **Live Website (Render):** `https://goldenminute-ai.onrender.com` *(after connecting this repo on Render via `render.yaml` — update if Render assigns a custom suffix)*
+
 **Theme 3:** Emergency Care That Saves Crash Victims  
 **Hackathon:** IIT Madras Road Safety Hackathon 2027
 
@@ -24,12 +26,19 @@ The SQLite database (`goldenminute.db`) is created and seeded automatically on f
 | Medical Student Responder | `priya@gm.in` | Priya Verma · MBBS 3rd Yr · Online |
 | Backup Responder | `arjun@gm.in` | Arjun Patel · BAMS 4th Yr · Online |
 | Trauma Doctor | `doctor@gm.in` | Dr. Ananya Rao · Trauma Specialist · Online |
+| Admin Command Center | `admin@gm.in` | Vikram Deshmukh · Live Map & ICU Controls |
+
+## Deploy to Render (Free)
+This repo includes `render.yaml` — zero manual build configuration needed:
+1. Open https://dashboard.render.com → **New + → Blueprint** (or **Web Service**).
+2. Connect this GitHub repository and click **Apply / Deploy**.
+3. Wait ~1–2 minutes for your live `https://*.onrender.com` URL.
 
 ---
 
 ## Architecture
 
-- **Frontend:** HTML5, CSS3 (Black + Electric Blue command center), Vanilla JS, Leaflet Map, HTML5 Canvas G-force waveform
+- **Frontend:** HTML5, CSS3 (Black + Electric Blue command center), Vanilla JS, 3 Role Portals, Offline Interactive Vector Map, HTML5 Canvas G-force waveform
 - **Browser APIs:** Geolocation, Battery Status, DeviceMotion, Web Speech Synthesis (`hi-IN`)
 - **Backend:** Python 3, FastAPI, Uvicorn (REST API + JSON)
 - **Database:** SQLite (`users`, `sessions`, `hospitals`, `cases`, `transactions`, `logs`)
