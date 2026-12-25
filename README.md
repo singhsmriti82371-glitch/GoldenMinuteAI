@@ -42,9 +42,9 @@ This repo includes `render.yaml` — zero manual build configuration needed:
 
 ## Architecture
 
-- **Frontend:** HTML5, CSS3 (Black + Electric Blue command center), Vanilla JS, 3 Role Portals, Offline Interactive Vector Map, HTML5 Canvas G-force waveform
+- **Frontend:** HTML, CSS, JavaScript — 3 Role Portals, Offline Interactive Vector Map, G-force waveform
 - **Browser APIs:** Geolocation, Battery Status, DeviceMotion, Web Speech Synthesis (`hi-IN`)
-- **Backend:** Python 3, FastAPI, Uvicorn (REST API + JSON)
+- **Backend:** Python (REST API + JSON)
 - **Database:** SQLite (`users`, `sessions`, `hospitals`, `cases`, `transactions`, `logs`)
 - **Security:** Salted SHA-256 password hashing, Bearer session tokens
 
